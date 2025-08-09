@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # Database Portal Booking - Development Ports
+  portal-booking-db:
+    ports:
+      - "3306:3306"
+
+  # Database Layanan Ruangan - Development Ports
+  layanan-ruangan-db:
+    ports:
+      - "3307:3306"
+
+  # Portal Booking App - Development Configuration
+  portal-booking-app:
+    ports:
+      - "8000:80"
+    volumes:
+      # Mount source code for hot reloading
+      - ./portal-booking:/var/www/html
+      # Mount storage for persistent file uploads
+      - ./portal-booking/storage:/var/www/html/storage
+      # Mount logs for debugging
+      - ./portal-booking/storage/logs:/var/www/html/storage/logs
+
+  # Layanan Ruangan App - Development Configuration
+  layanan-ruangan-app:
+    ports:
+      - "8001:80"
+    volumes:
+      # Mount source code for hot reloading
+      - ./layanan-ruangan:/var/www/html
+      # Mount storage for persistent file uploads
+      - ./layanan-ruangan/storage:/var/www/html/storage
+      # Mount logs for debugging
+      - ./layanan-ruangan/storage/logs:/var/www/html/storage/logs

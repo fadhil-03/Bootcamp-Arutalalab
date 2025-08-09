@@ -1,0 +1,93 @@
+version: '3.8'
+services:
+  portal-booking-app:
+    build:
+      context: ./portal-booking
+      dockerfile: Dockerfile
+    container_name: portal-booking-app
+    volumes:
+      - ./portal-booking:/var/www
+    working_dir: /var/www
+    command: php-fpm
+    networks:
+      - pelatihan-network
+    depends_on:
+      - portal-booking-db
+    expose:
+      - "9000"
+
+  portal-booking-nginx:
+    image: nginx:alpine
+    container_name: portal-booking-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./portal-booking:/var/www
+      - ./portal-booking/docker-compose/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - portal-booking-app
+    networks:
+      - pelatihan-network
+
+  portal-booking-db:
+    image: mysql:8.0
+    container_name: portal-booking-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${BOOKING_DB_DATABASE}
+      MYSQL_PASSWORD: ${BOOKING_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${BOOKING_DB_PASSWORD}
+    volumes:
+      - portal_booking_db_data:/var/lib/mysql
+    networks:
+      - pelatihan-network
+
+  layanan-ruangan-app:
+    build:
+      context: ./layanan-ruangan
+      dockerfile: Dockerfile
+    container_name: layanan-ruangan-app
+    volumes:
+      - ./layanan-ruangan:/var/www
+    working_dir: /var/www
+    command: php-fpm
+    networks:
+      - pelatihan-network
+    depends_on:
+      - layanan-ruangan-db
+    expose:
+      - "9000"
+
+  layanan-ruangan-nginx:
+    image: nginx:alpine
+    container_name: layanan-ruangan-nginx
+    ports:
+      - "8081:80"
+    volumes:
+      - ./layanan-ruangan:/var/www
+      - ./layanan-ruangan/docker-compose/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - layanan-ruangan-app
+    networks:
+      - pelatihan-network
+
+  layanan-ruangan-db:
+    image: mysql:8.0
+    container_name: layanan-ruangan-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${LAYANAN_RUANGAN_DB_DATABASE}
+      MYSQL_PASSWORD: ${LAYANAN_RUANGAN_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${LAYANAN_RUANGAN_DB_PASSWORD}
+    volumes:
+      - layanan_ruangan_db_data:/var/lib/mysql
+    networks:
+      - pelatihan-network
+
+volumes:
+  portal_booking_db_data:
+  layanan_ruangan_db_data:
+
+networks:
+  pelatihan-network:
+    driver: bridge
